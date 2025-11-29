@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>السلة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- مهم للتوافق مع الهاتف -->
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* تنسيق عام */
+    body {
+      font-family: "Tahoma", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #333;
+    }
+
+    header, footer {
+      background: #0077cc;
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    h1, h2 {
+      margin: 0.5rem 0;
+    }
+
+    .cart-container {
+      max-width: 900px;
+      margin: auto;
+      padding: 1rem;
+    }
+
+    /* عناصر السلة */
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      margin-bottom: 1rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      flex-wrap: wrap; /* مهم للهاتف */
+    }
+
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-right: 1rem;
+    }
+
+    .cart-item div {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .cart-item button {
+      background: #ff4444;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .cart-item button:hover {
+      background: #cc0000;
+    }
+
+    /* ملخص السلة */
+    .cart-summary {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .cart-actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap; /* للهاتف */
+    }
+
+    .cart-actions button {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .clear-btn {
+      background: #999;
+      color: #fff;
+    }
+
+    .checkout-btn {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .checkout-btn:hover {
+      background: #218838;
+    }
+
+    /* توافق الهاتف */
+    @media (max-width: 600px) {
+      .cart-item {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .cart-item img {
+        margin: 0 auto 1rem;
+      }
+
+      .cart-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛒 السلة</h1>
+  </header>
+
+  <main class="cart-container">
+    <h2>منتجاتك</h2>
+    <div id="cart-list"></div>
+
+    <div class="cart-summary">
+      <div><strong>الإجمالي:</strong> <span id="total">0 دج</span></div>
+      <div class="cart-actions">
+        <button class="clear-btn" id="clear">تفريغ السلة</button>
+        <button class="checkout-btn" id="checkout">إتمام الشراء</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 متجر المشروبات الغازية والعصائر</p>
+  </footer>
+
+  <script>
+    function formatCurrency(v) {
+      return v + ' دج';
+    }
+
+    function renderCart() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const list = document.getElementById('cart-list');
+      list.innerHTML = '';
+
+      let total = 0;
+      cart.forEach((item, idx) => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <img src="${item.image}" alt="${item.name}">
+          <div>
+            <h4>${item.name}</h4>
+            <div>السعر الفردي: ${formatCurrency(item.price)}</div>
+            <div>الكمية: ${item.quantity}</div>
+            <div>المجموع: ${formatCurrency(subtotal)}</div>
+          </div>
+          <button data-index="${idx}" class="remove-btn">❌ حذف</button>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById('total').textContent = formatCurrency(total);
+
+      list.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const i = Number(e.target.dataset.index);
+          const cartNow = JSON.parse(localStorage.getItem('cart') || '[]');
+          cartNow.splice(i, 1);
+          localStorage.setItem('cart', JSON.stringify(cartNow));
+          renderCart();
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCart();
+
+      document.getElementById('clear').addEventListener('click', () => {
+        localStorage.removeItem('cart');
+        renderCart();
+      });
+
+      document.getElementById('checkout').addEventListener('click', () => {
+        const cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+        const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+        if (!user.email) {
+          alert('⚠️ يجب تسجيل الدخول أولاً قبل إتمام الشراء.');
+          window.location.href = 'login.html';
+          return;
+        }
+
+        if (cartItems.length === 0) {
+          alert('❌ السلة فارغة، أضف منتجات أولاً.');
+          return;
+        }
+
+        const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        const order = {
+          customer: user,
+          items: cartItems,
+          total: cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+          date: new Date().toLocaleString()
+        };
+
+        orders.push(order);
+        localStorage.setItem('orders', JSON.stringify(orders));
+        localStorage.removeItem('cart');
+        renderCart();
+
+        alert('✅ تم إرسال الطلب، شكراً لك يا ' + user.name);
+      });
+    });
+  </script>
+</body>
+</html>

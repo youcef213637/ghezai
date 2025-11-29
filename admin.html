@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة الإدارة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- مهم للهاتف -->
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: "Tahoma", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+
+    header, footer {
+      background: #0077cc;
+      color: #fff;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    h2 {
+      margin: 1rem 0;
+      text-align: center;
+    }
+
+    .admin-container {
+      max-width: 900px;
+      margin: auto;
+      padding: 1rem;
+    }
+
+    .admin-login {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .admin-login input {
+      padding: 0.6rem;
+      margin: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 200px;
+    }
+
+    .admin-login button {
+      padding: 0.6rem 1rem;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .admin-login button:hover {
+      background: #218838;
+    }
+
+    .order {
+      background: #fff;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .order h3 {
+      margin-top: 0;
+      color: #0077cc;
+    }
+
+    .order ul {
+      padding-left: 1.2rem;
+    }
+
+    /* توافق الهاتف */
+    @media (max-width: 600px) {
+      .admin-login input {
+        width: 100%;
+        max-width: 300px;
+      }
+
+      .order {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📦 لوحة الإدارة</h1>
+  </header>
+
+  <main class="admin-container">
+    <h2>الطلبات</h2>
+
+    <div class="admin-login" id="adminLogin">
+      <p>أدخل كلمة مرور الإدارة:</p>
+      <input type="password" id="adminPass" placeholder="••••••">
+      <button id="adminEnter">دخول</button>
+    </div>
+
+    <div id="orders" class="orders hidden"></div>
+  </main>
+
+  <footer>
+    <p>© 2025 متجر المشروبات الغازية والعصائر</p>
+  </footer>
+
+  <script>
+    const ADMIN_PASSWORD = '123456'; // غيّرها لما تريد
+
+    document.getElementById('adminEnter').addEventListener('click', () => {
+      const pass = document.getElementById('adminPass').value;
+      if (pass !== ADMIN_PASSWORD) {
+        alert('❌ كلمة المرور غير صحيحة');
+        return;
+      }
+
+      document.getElementById('adminLogin').classList.add('hidden');
+      loadOrders();
+    });
+
+    function loadOrders() {
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const container = document.getElementById('orders');
+      container.classList.remove('hidden');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p>لا توجد طلبات حالياً</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      orders.forEach((order, idx) => {
+        const div = document.createElement('div');
+        div.className = 'order';
+        div.innerHTML = `
+          <h3>طلب #${idx + 1}</h3>
+          <p>👤 الزبون: ${order.customer.name}</p>
+          <p>📧 البريد: ${order.customer.email}</p>
+          <p>📞 الهاتف: ${order.customer.phone || '-'}</p>
+          <p>📍 العنوان: ${order.customer.address || '-'}</p>
+          <h4>🛒 المنتجات:</h4>
+          <ul>
+            ${order.items.map(i => `<li>${i.name} × ${i.quantity} — ${i.price} دج</li>`).join('')}
+          </ul>
+          <p><strong>الإجمالي:</strong> ${order.total} دج</p>
+          <p>📅 التاريخ: ${order.date}</p>
+        `;
+        container.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
